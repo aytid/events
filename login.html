@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eventique — Sign In</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="auth-page">
+
+  <!-- Background orbs -->
+  <div class="auth-bg">
+    <div class="hero-bg-orb orb1" style="position:absolute; top:-10%; left:-10%;"></div>
+    <div class="hero-bg-orb orb2" style="position:absolute; bottom:10%; right:-5%;"></div>
+  </div>
+
+  <!-- Logo -->
+  <a href="index.html" class="auth-logo">
+    <span>✦</span> Eventique
+  </a>
+
+  <div class="auth-wrap">
+    <!-- Left: Visual -->
+    <div class="auth-visual">
+      <div class="auth-visual-inner">
+        <h2>Plan your perfect event with India's top vendors.</h2>
+        <p>Join 10,000+ event planners who trust Eventique to find photographers, caterers, decorators, and more.</p>
+        <div class="auth-badges">
+          <span>✓ Verified Vendors</span>
+          <span>✓ Instant Quotes</span>
+          <span>✓ Secure Payments</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Auth Card -->
+    <div class="auth-card">
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="regTab" onclick="switchTab('register')">Join Free</button>
+        <button class="auth-tab" id="vendorTab" onclick="switchTab('vendor')">List Business</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <h2 class="auth-title">Welcome back</h2>
+        <p class="auth-sub">Sign in to browse all vendors, save favorites, and send inquiries.</p>
+
+        <div class="form-group">
+          <label>Email</label>
+          <div class="input-wrap">
+            <i class="fa fa-envelope"></i>
+            <input type="email" id="loginEmail" placeholder="you@example.com" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fa fa-lock"></i>
+            <input type="password" id="loginPassword" placeholder="Enter your password" required />
+            <button type="button" class="toggle-pw" onclick="togglePw('loginPassword', this)">
+              <i class="fa fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginError" class="auth-error hidden"></div>
+
+        <button type="submit" class="btn-auth" id="loginBtn">
+          <span>Sign In</span> <i class="fa fa-arrow-right"></i>
+        </button>
+
+        <p class="auth-switch">
+          Don't have an account? <a onclick="switchTab('register')">Join free</a>
+        </p>
+      </form>
+
+      <!-- Customer Register Form -->
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <h2 class="auth-title">Create your account</h2>
+        <p class="auth-sub">Get unlimited access to all vendors and premium features.</p>
+
+        <div class="form-group">
+          <label>Full Name</label>
+          <div class="input-wrap">
+            <i class="fa fa-user"></i>
+            <input type="text" id="regName" placeholder="Your full name" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <div class="input-wrap">
+            <i class="fa fa-envelope"></i>
+            <input type="email" id="regEmail" placeholder="you@example.com" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fa fa-lock"></i>
+            <input type="password" id="regPassword" placeholder="Min 6 characters" required minlength="6" />
+            <button type="button" class="toggle-pw" onclick="togglePw('regPassword', this)">
+              <i class="fa fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="regError" class="auth-error hidden"></div>
+        <div id="regSuccess" class="auth-success hidden"></div>
+
+        <button type="submit" class="btn-auth" id="regBtn">
+          <span>Create Account</span> <i class="fa fa-arrow-right"></i>
+        </button>
+
+        <p class="auth-switch">
+          Already have an account? <a onclick="switchTab('login')">Sign in</a>
+        </p>
+      </form>
+
+      <!-- Vendor Register Form -->
+      <form id="vendorForm" class="hidden" onsubmit="handleVendorRegister(event)">
+        <h2 class="auth-title">List your business</h2>
+        <p class="auth-sub">Reach thousands of event planners. Start with a 14-day free trial.</p>
+
+        <div class="form-group">
+          <label>Your Name</label>
+          <div class="input-wrap">
+            <i class="fa fa-user"></i>
+            <input type="text" id="vendorName" placeholder="Full name" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Business Name</label>
+          <div class="input-wrap">
+            <i class="fa fa-store"></i>
+            <input type="text" id="vendorBusiness" placeholder="Your company name" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Category</label>
+          <div class="input-wrap">
+            <i class="fa fa-tag"></i>
+            <select id="vendorCategory" required style="width:100%; padding:12px 16px 12px 40px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-family:var(--font-body); font-size:.9rem; color:var(--ink); background:#fff; appearance:none; cursor:pointer;">
+              <option value="">Select your category...</option>
+              <option value="Photography">Photography</option>
+              <option value="Cinematography">Cinematography</option>
+              <option value="Catering">Catering</option>
+              <option value="Decoration">Decoration</option>
+              <option value="Venues">Venues</option>
+              <option value="Makeup">Makeup & Beauty</option>
+              <option value="EventPlanning">Event Planning</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Business Email</label>
+          <div class="input-wrap">
+            <i class="fa fa-envelope"></i>
+            <input type="email" id="vendorEmail" placeholder="you@company.com" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fa fa-lock"></i>
+            <input type="password" id="vendorPassword" placeholder="Min 6 characters" required minlength="6" />
+            <button type="button" class="toggle-pw" onclick="togglePw('vendorPassword', this)">
+              <i class="fa fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="vendorError" class="auth-error hidden"></div>
+        <div id="vendorSuccess" class="auth-success hidden"></div>
+
+        <button type="submit" class="btn-auth" id="vendorBtn" style="background: linear-gradient(135deg, #00b894, #00cec9);">
+          <span>Start Free Trial</span> <i class="fa fa-arrow-right"></i>
+        </button>
+
+        <p style="font-size:.78rem; color:var(--ink-3); margin-top:16px; text-align:center; line-height:1.5;">
+          By signing up, you agree to our Terms. No credit card required for trial.
+        </p>
+
+        <p class="auth-switch">
+          Already a vendor? <a onclick="switchTab('login')">Sign in</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+  <script>
+    // Override switchTab for 3 tabs
+    function switchTab(tab) {
+      const loginForm  = document.getElementById('loginForm');
+      const regForm    = document.getElementById('registerForm');
+      const vendorForm = document.getElementById('vendorForm');
+      const loginTab   = document.getElementById('loginTab');
+      const regTab     = document.getElementById('regTab');
+      const vendorTab  = document.getElementById('vendorTab');
+      
+      // Hide all forms
+      loginForm.classList.add('hidden');
+      regForm.classList.add('hidden');
+      vendorForm.classList.add('hidden');
+      
+      // Deactivate all tabs
+      loginTab.classList.remove('active');
+      regTab.classList.remove('active');
+      vendorTab.classList.remove('active');
+
+      // Show selected
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        loginTab.classList.add('active');
+      } else if (tab === 'register') {
+        regForm.classList.remove('hidden');
+        regTab.classList.add('active');
+      } else if (tab === 'vendor') {
+        vendorForm.classList.remove('hidden');
+        vendorTab.classList.add('active');
+      }
+    }
+
+    // Vendor registration handler
+    async function handleVendorRegister(e) {
+      e.preventDefault();
+      const name     = document.getElementById('vendorName').value.trim();
+      const business = document.getElementById('vendorBusiness').value.trim();
+      const category = document.getElementById('vendorCategory').value;
+      const email    = document.getElementById('vendorEmail').value.trim();
+      const password = document.getElementById('vendorPassword').value;
+      const errEl    = document.getElementById('vendorError');
+      const sucEl    = document.getElementById('vendorSuccess');
+      const btn      = document.getElementById('vendorBtn');
+
+      errEl.classList.add('hidden');
+      sucEl.classList.add('hidden');
+      btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Creating account…';
+      btn.disabled  = true;
+
+      try {
+        // 1. Create auth user with vendor role metadata
+        const { data: authData, error: authError } = await sb.auth.signUp({
+          email, password,
+          options: { 
+            data: { 
+              name: name, 
+              role: 'vendor',
+              business_name: business 
+            } 
+          }
+        });
+        
+        if (authError) throw authError;
+
+        const user = authData.user;
+        if (!user) throw new Error('User creation failed');
+
+        // 2. Create vendor profile in database
+        const trialEnd = new Date();
+        trialEnd.setDate(trialEnd.getDate() + 14);
+
+        const { error: vendorError } = await sb.from('vendors').insert([{
+          user_id: user.id,
+          name: business,
+          category: category,
+          email: email,
+          is_profile_public: false,
+          subscription_status: 'trial',
+          trial_ends_at: trialEnd.toISOString(),
+          rating: 0,
+          reviews: 0,
+          icon: '🎉',
+          gradient: 'linear-gradient(135deg,#6c3fc5,#c0399b)',
+          short_desc: '',
+          full_desc: '',
+          location: '',
+          phone: '',
+          starting_price: ''
+        }]);
+
+        if (vendorError) {
+          // If vendor insert fails, we should ideally clean up the auth user
+          // But for now just show the error
+          throw vendorError;
+        }
+
+        sucEl.textContent = '🎉 Account created! Redirecting to your dashboard…';
+        sucEl.classList.remove('hidden');
+        
+        // Auto-login the vendor
+        currentUser = { 
+          id: user.id, 
+          email: user.email, 
+          name: name,
+          role: 'vendor'
+        };
+        localStorage.setItem('ev_user', JSON.stringify(currentUser));
+        
+        setTimeout(() => { 
+          window.location.href = 'vendor-dashboard.html'; 
+        }, 1500);
+
+      } catch (err) {
+        errEl.textContent = err.message || 'Something went wrong. Please try again.';
+        errEl.classList.remove('hidden');
+        btn.innerHTML = '<span>Start Free Trial</span> <i class="fa fa-arrow-right"></i>';
+        btn.disabled = false;
+      }
+    }
+
+    // Auto-switch tab based on URL
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get('mode');
+      if (mode === 'register') switchTab('register');
+      else if (mode === 'vendor') switchTab('vendor');
+    });
+  </script>
+</body>
+</html>

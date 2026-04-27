@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Dashboard — Eventique</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+    /* Dashboard-specific styles */
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+      background: var(--surface);
+    }
+    
+    .dash-sidebar {
+      background: var(--ink);
+      color: #fff;
+      padding: 24px 0;
+      position: sticky; /* Changed from fixed */
+      top: 0;           /* Added for sticky to work */
+      height: 100vh;
+      /* width removed - Grid handles this now */
+      overflow-y: auto;
+    }
+    
+    .dash-logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 600;
+      padding: 0 24px 24px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .dash-logo span { color: var(--violet-lt); }
+    
+    .dash-nav {
+      display: flex;
+      flex-direction: column;
+      padding: 0 12px;
+    }
+    
+    .dash-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      color: rgba(255,255,255,.6);
+      font-size: .9rem;
+      font-weight: 500;
+      transition: var(--transition);
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-body);
+    }
+    
+    .dash-nav-item:hover, .dash-nav-item.active {
+      background: rgba(108,63,197,.25);
+      color: #fff;
+    }
+    
+    .dash-nav-item i { width: 20px; text-align: center; }
+    
+    .dash-badge {
+      margin-left: auto;
+      background: var(--magenta);
+      color: #fff;
+      font-size: .7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      min-width: 20px;
+      text-align: center;
+    }
+    
+    .dash-main {
+      /* margin-left removed - Grid handles positioning now */
+      padding: 32px 40px;
+      min-height: 100vh;
+    }
+    
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    
+    .dash-header h1 {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 500;
+    }
+    
+    .dash-header p { color: var(--ink-3); font-size: .9rem; margin-top: 4px; }
+    
+    .dash-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .dash-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+    
+    .status-trial { background: var(--grad-soft); color: var(--violet); }
+    .status-active { background: rgba(39,174,96,.12); color: #1e8449; }
+    .status-expired { background: rgba(231,76,60,.12); color: #c0392b; }
+    
+    /* Stats Cards */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      transition: var(--transition);
+    }
+    
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    
+    .stat-label {
+      font-size: .8rem;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 8px;
+    }
+    
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    
+    .stat-change {
+      font-size: .8rem;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .stat-change.up { color: #27ae60; }
+    .stat-change.down { color: #e74c3c; }
+    
+    /* Content Sections */
+    .dash-section {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    
+    .dash-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    
+    .dash-section-header h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    
+    /* Leads Table */
+    .leads-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .leads-table th {
+      text-align: left;
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .leads-table td {
+      padding: 16px;
+      font-size: .9rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    
+    .leads-table tr:last-child td { border-bottom: none; }
+    
+    .lead-name { font-weight: 600; color: var(--ink); }
+    .lead-email { font-size: .8rem; color: var(--ink-3); }
+    .lead-message {
+      max-width: 300px;
+      font-size: .85rem;
+      color: var(--ink-3);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .lead-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: .78rem;
+      font-weight: 600;
+    }
+    
+    .status-new { background: rgba(58,108,244,.1); color: var(--blue); }
+    .status-read { background: rgba(155,110,243,.1); color: var(--violet); }
+    .status-replied { background: rgba(39,174,96,.1); color: #1e8449; }
+    
+    .lead-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      color: var(--ink-3);
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+    }
+    
+    .btn-icon:hover { background: var(--violet); color: #fff; }
+    
+    /* Profile Editor */
+    .profile-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    .profile-form .form-group.full-width { grid-column: 1 / -1; }
+    
+    .profile-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    
+    /* Subscription Card */
+    .sub-card {
+      background: var(--grad-soft);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      text-align: center;
+    }
+    
+    .sub-card h4 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    
+    .sub-card p { color: var(--ink-3); font-size: .9rem; margin-bottom: 20px; }
+    
+    .sub-features {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+      text-align: left;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .sub-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .88rem;
+      color: var(--ink-3);
+    }
+    
+    .sub-features li i { color: var(--violet); }
+    
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .toast-dash {
+      background: var(--ink);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      font-size: .9rem;
+      box-shadow: var(--shadow-lg);
+      animation: toastSlide .3s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 340px;
+    }
+    
+    .toast-dash.success { border-left: 4px solid #27ae60; }
+    .toast-dash.error { border-left: 4px solid #e74c3c; }
+    .toast-dash.info { border-left: 4px solid var(--violet); }
+    
+    @keyframes toastSlide {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    /* Responsive */
+    @media (max-width: 900px) {
+      .dashboard-layout { grid-template-columns: 1fr; }
+      .dash-sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 16px;
+      }
+      .dash-main { padding: 20px; }
+      .dash-nav { flex-direction: row; overflow-x: auto; gap: 8px; }
+      .dash-nav-item { white-space: nowrap; width: auto; }
+      .profile-form { grid-template-columns: 1fr; }
+    }
+    
+    @media (max-width: 640px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .leads-table { display: block; overflow-x: auto; }
+      .dash-section { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+      <div class="dash-logo"><span>✦</span> Eventique</div>
+      
+      <nav class="dash-nav">
+        <button class="dash-nav-item active" onclick="showSection('overview')">
+          <i class="fa fa-chart-pie"></i> Overview
+        </button>
+        <button class="dash-nav-item" onclick="showSection('leads')">
+          <i class="fa fa-envelope"></i> Leads
+          <span class="dash-badge hidden" id="leadBadge">0</span>
+        </button>
+        <button class="dash-nav-item" onclick="showSection('profile')">
+          <i class="fa fa-user-circle"></i> Profile
+        </button>
+        <button class="dash-nav-item" onclick="showSection('subscription')">
+          <i class="fa fa-crown"></i> Subscription
+        </button>
+        <button class="dash-nav-item" onclick="showSection('analytics')">
+          <i class="fa fa-chart-line"></i> Analytics
+        </button>
+        <div style="margin-top: auto; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.08);">
+          <button class="dash-nav-item" onclick="logout()">
+            <i class="fa fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dash-main">
+      <!-- Header -->
+      <div class="dash-header">
+        <div>
+          <h1 id="pageTitle">Dashboard Overview</h1>
+          <p id="pageSubtitle">Welcome back! Here's how your business is performing.</p>
+        </div>
+        <div class="dash-actions">
+          <div class="dash-status status-trial" id="subStatus">
+            <i class="fa fa-clock"></i>
+            <span id="subText">Trial · 12 days left</span>
+          </div>
+          <a href="index.html" class="btn-outline-nav" target="_blank">
+            <i class="fa fa-external-link-alt"></i> View Public Profile
+          </a>
+        </div>
+      </div>
+
+      <!-- OVERVIEW SECTION -->
+      <div id="section-overview">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Profile Views</div>
+            <div class="stat-value" id="statViews">0</div>
+            <div class="stat-change up">
+              <i class="fa fa-arrow-up"></i> <span id="statViewsChange">+12%</span> this week
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Leads</div>
+            <div class="stat-value" id="statLeads">0</div>
+            <div class="stat-change up">
+              <i class="fa fa-arrow-up"></i> <span id="statLeadsChange">+5</span> new this week
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Conversion Rate</div>
+            <div class="stat-value" id="statConversion">0%</div>
+            <div class="stat-change down">
+              <i class="fa fa-arrow-down"></i> <span>-2%</span> vs last month
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Profile Completion</div>
+            <div class="stat-value" id="statCompletion">0%</div>
+            <div class="stat-change up">
+              <i class="fa fa-check"></i> <span id="statCompletionText">Complete your profile</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Leads Preview -->
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <h3><i class="fa fa-bolt" style="color: var(--gold);"></i> Recent Leads</h3>
+            <button class="btn-view" onclick="showSection('leads')">View All</button>
+          </div>
+          <div id="recentLeadsContainer">
+            <p style="text-align: center; color: var(--ink-3); padding: 40px;">
+              <i class="fa fa-inbox" style="font-size: 2rem; display: block; margin-bottom: 12px; opacity: .3;"></i>
+              No leads yet. Complete your profile to start receiving inquiries!
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <h3><i class="fa fa-rocket" style="color: var(--violet);"></i> Quick Actions</h3>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+            <button class="btn-contact" onclick="showSection('profile')" style="text-align: left; padding: 16px 20px;">
+              <i class="fa fa-pen" style="margin-right: 8px;"></i> Edit Profile
+            </button>
+            <button class="btn-contact" onclick="showSection('subscription')" style="text-align: left; padding: 16px 20px; background: linear-gradient(135deg, #f39c12, #e67e22);">
+              <i class="fa fa-crown" style="margin-right: 8px;"></i> Upgrade Plan
+            </button>
+            <button class="btn-contact" onclick="showSection('leads')" style="text-align: left; padding: 16px 20px; background: linear-gradient(135deg, #00b894, #00cec9);">
+              <i class="fa fa-reply" style="margin-right: 8px;"></i> Reply to Leads
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEADS SECTION -->
+      <div id="section-leads" class="hidden">
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <h3><i class="fa fa-envelope-open-text" style="color: var(--violet);"></i> All Leads</h3>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn-outline-nav" onclick="filterLeads('all')">All</button>
+              <button class="btn-outline-nav" onclick="filterLeads('new')">New</button>
+              <button class="btn-outline-nav" onclick="filterLeads('read')">Read</button>
+              <button class="btn-outline-nav" onclick="filterLeads('replied')">Replied</button>
+            </div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="leads-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Message</th>
+                  <th>Event Date</th>
+                  <th>Status</th>
+                  <th>Received</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leadsTableBody">
+                <!-- JS rendered -->
+              </tbody>
+            </table>
+          </div>
+          <div id="leadsEmpty" class="hidden" style="text-align: center; padding: 60px; color: var(--ink-3);">
+            <i class="fa fa-inbox" style="font-size: 3rem; display: block; margin-bottom: 16px; opacity: .3;"></i>
+            <p>No leads match this filter.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE SECTION -->
+      <div id="section-profile" class="hidden">
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <h3><i class="fa fa-user-circle" style="color: var(--violet);"></i> Edit Profile</h3>
+            <button class="btn-filled-nav" onclick="saveProfile()">
+              <i class="fa fa-save"></i> Save Changes
+            </button>
+          </div>
+          
+          <div class="profile-form" id="profileForm">
+            <div class="form-group full-width">
+              <label>Profile Preview</label>
+              <div class="profile-preview" id="profilePreview" style="background: linear-gradient(135deg,#6c3fc5,#c0399b);">🎉</div>
+            </div>
+            
+            <div class="form-group">
+              <label>Business Name *</label>
+              <input type="text" id="profName" required />
+            </div>
+            
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="profCategory" required>
+                <option value="Photography">Photography</option>
+                <option value="Cinematography">Cinematography</option>
+                <option value="Catering">Catering</option>
+                <option value="Decoration">Decoration</option>
+                <option value="Venues">Venues</option>
+                <option value="Makeup">Makeup & Beauty</option>
+                <option value="EventPlanning">Event Planning</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label>Location *</label>
+              <input type="text" id="profLocation" placeholder="e.g. Mumbai, Maharashtra" required />
+            </div>
+            
+            <div class="form-group">
+              <label>Starting Price *</label>
+              <input type="text" id="profPrice" placeholder="e.g. ₹25,000" required />
+            </div>
+            
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="tel" id="profPhone" placeholder="+91 98765 43210" />
+            </div>
+            
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="profEmail" readonly style="background: var(--surface-2); cursor: not-allowed;" />
+            </div>
+            
+            <div class="form-group full-width">
+              <label>Short Description *</label>
+              <input type="text" id="profShortDesc" placeholder="One-line pitch (max 120 chars)" maxlength="120" required />
+            </div>
+            
+            <div class="form-group full-width">
+              <label>Full Description</label>
+              <textarea id="profFullDesc" rows="4" placeholder="Tell customers about your services, experience, and what makes you unique..."></textarea>
+            </div>
+            
+            <div class="form-group full-width">
+              <label>Profile Gradient</label>
+              <div style="display: flex; gap: 12px; flex-wrap: wrap;" id="gradientPicker">
+                <button onclick="setGradient('linear-gradient(135deg,#6c3fc5,#c0399b)')" style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg,#6c3fc5,#c0399b); border: 3px solid transparent; cursor: pointer;" class="grad-btn active"></button>
+                <button onclick="setGradient('linear-gradient(135deg,#e74c3c,#c0392b)')" style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg,#e74c3c,#c0392b); border: 3px solid transparent; cursor: pointer;" class="grad-btn"></button>
+                <button onclick="setGradient('linear-gradient(135deg,#27ae60,#2ecc71)')" style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg,#27ae60,#2ecc71); border: 3px solid transparent; cursor: pointer;" class="grad-btn"></button>
+                <button onclick="setGradient('linear-gradient(135deg,#3498db,#2980b9)')" style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg,#3498db,#2980b9); border: 3px solid transparent; cursor: pointer;" class="grad-btn"></button>
+                <button onclick="setGradient('linear-gradient(135deg,#f39c12,#e67e22)')" style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg,#f39c12,#e67e22); border: 3px solid transparent; cursor: pointer;" class="grad-btn"></button>
+                <button onclick="setGradient('linear-gradient(135deg,#9b59b6,#8e44ad)')" style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg,#9b59b6,#8e44ad); border: 3px solid transparent; cursor: pointer;" class="grad-btn"></button>
+              </div>
+            </div>
+            
+            <div class="form-group full-width">
+              <label>Profile Icon</label>
+              <div style="display: flex; gap: 12px; flex-wrap: wrap;" id="iconPicker">
+                <button onclick="setIcon('🎉')" style="font-size: 1.5rem; width: 48px; height: 48px; border-radius: 12px; background: var(--surface-2); border: 2px solid transparent; cursor: pointer;" class="icon-btn active">🎉</button>
+                <button onclick="setIcon('📸')" style="font-size: 1.5rem; width: 48px; height: 48px; border-radius: 12px; background: var(--surface-2); border: 2px solid transparent; cursor: pointer;" class="icon-btn">📸</button>
+                <button onclick="setIcon('🍽️')" style="font-size: 1.5rem; width: 48px; height: 48px; border-radius: 12px; background: var(--surface-2); border: 2px solid transparent; cursor: pointer;" class="icon-btn">🍽️</button>
+                <button onclick="setIcon('💐')" style="font-size: 1.5rem; width: 48px; height: 48px; border-radius: 12px; background: var(--surface-2); border: 2px solid transparent; cursor: pointer;" class="icon-btn">💐</button>
+                <button onclick="setIcon('🏛️')" style="font-size: 1.5rem; width: 48px; height: 48px; border-radius: 12px; background: var(--surface-2); border: 2px solid transparent; cursor: pointer;" class="icon-btn">🏛️</button>
+                <button onclick="setIcon('🎬')" style="font-size: 1.5rem; width: 48px; height: 48px; border-radius: 12px; background: var(--surface-2); border: 2px solid transparent; cursor: pointer;" class="icon-btn">🎬</button>
+                <button onclick="setIcon('💄')" style="font-size: 1.5rem; width: 48px; height: 48px; border-radius: 12px; background: var(--surface-2); border: 2px solid transparent; cursor: pointer;" class="icon-btn">💄</button>
+                <button onclick="setIcon('🎊')" style="font-size: 1.5rem; width: 48px; height: 48px; border-radius: 12px; background: var(--surface-2); border: 2px solid transparent; cursor: pointer;" class="icon-btn">🎊</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBSCRIPTION SECTION -->
+      <div id="section-subscription" class="hidden">
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <h3><i class="fa fa-crown" style="color: var(--gold);"></i> Your Subscription</h3>
+          </div>
+          
+          <div class="sub-card" id="subCard">
+            <h4 id="subPlanName">Free Trial</h4>
+            <p id="subPlanDesc">You're on a 14-day free trial. Upgrade to keep your profile visible.</p>
+            
+            <ul class="sub-features">
+              <li><i class="fa fa-check"></i> Public profile listing</li>
+              <li><i class="fa fa-check"></i> Receive customer leads</li>
+              <li><i class="fa fa-check"></i> Basic analytics</li>
+              <li><i class="fa fa-check"></i> Up to 3 gallery images</li>
+              <li><i class="fa fa-times" style="color: #e74c3c;"></i> Priority ranking</li>
+              <li><i class="fa fa-times" style="color: #e74c3c;"></i> Verified badge</li>
+            </ul>
+            
+            <button class="btn-contact" style="max-width: 300px; margin: 0 auto;" onclick="showUpgradeModal()">
+              <i class="fa fa-crown"></i> Upgrade to Pro — ₹999/month
+            </button>
+          </div>
+          
+          <div style="margin-top: 24px;">
+            <h4 style="margin-bottom: 16px; font-size: 1rem;">Billing History</h4>
+            <div style="background: var(--surface-2); border-radius: var(--radius-sm); padding: 20px; text-align: center; color: var(--ink-3);">
+              <i class="fa fa-receipt" style="font-size: 1.5rem; display: block; margin-bottom: 8px; opacity: .4;"></i>
+              No invoices yet. Upgrade to see your billing history.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS SECTION -->
+      <div id="section-analytics" class="hidden">
+        <div class="dash-section">
+          <div class="dash-section-header">
+            <h3><i class="fa fa-chart-line" style="color: var(--violet);"></i> Performance Analytics</h3>
+            <select style="padding: 8px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-body);">
+              <option>Last 7 days</option>
+              <option>Last 30 days</option>
+              <option>Last 90 days</option>
+            </select>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+            <div style="background: var(--surface-2); border-radius: var(--radius-md); padding: 24px;">
+              <h4 style="font-size: .9rem; color: var(--ink-3); margin-bottom: 16px;">Profile Views Trend</h4>
+              <div style="height: 200px; display: flex; align-items: flex-end; justify-content: space-around; gap: 8px;">
+                <div style="width: 30px; background: var(--violet); border-radius: 4px 4px 0 0; opacity: .3; height: 40%;"></div>
+                <div style="width: 30px; background: var(--violet); border-radius: 4px 4px 0 0; opacity: .4; height: 55%;"></div>
+                <div style="width: 30px; background: var(--violet); border-radius: 4px 4px 0 0; opacity: .5; height: 45%;"></div>
+                <div style="width: 30px; background: var(--violet); border-radius: 4px 4px 0 0; opacity: .6; height: 70%;"></div>
+                <div style="width: 30px; background: var(--violet); border-radius: 4px 4px 0 0; opacity: .7; height: 60%;"></div>
+                <div style="width: 30px; background: var(--violet); border-radius: 4px 4px 0 0; opacity: .8; height: 85%;"></div>
+                <div style="width: 30px; background: var(--violet); border-radius: 4px 4px 0 0; opacity: 1; height: 100%;"></div>
+              </div>
+              <div style="display: flex; justify-content: space-around; margin-top: 8px; font-size: .75rem; color: var(--ink-3);">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+            </div>
+            
+            <div style="background: var(--surface-2); border-radius: var(--radius-md); padding: 24px;">
+              <h4 style="font-size: .9rem; color: var(--ink-3); margin-bottom: 16px;">Lead Sources</h4>
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 6px;">
+                    <span>Direct Search</span><span>65%</span>
+                  </div>
+                  <div style="height: 8px; background: var(--border); border-radius: 99px; overflow: hidden;">
+                    <div style="width: 65%; height: 100%; background: var(--violet); border-radius: 99px;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 6px;">
+                    <span>Category Browse</span><span>25%</span>
+                  </div>
+                  <div style="height: 8px; background: var(--border); border-radius: 99px; overflow: hidden;">
+                    <div style="width: 25%; height: 100%; background: var(--magenta); border-radius: 99px;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 6px;">
+                    <span>Featured Section</span><span>10%</span>
+                  </div>
+                  <div style="height: 8px; background: var(--border); border-radius: 99px; overflow: hidden;">
+                    <div style="width: 10%; height: 100%; background: var(--gold); border-radius: 99px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Reply Modal -->
+  <div class="modal-overlay hidden" id="replyModal" onclick="if(event.target===this)closeReplyModal()">
+    <div class="modal-box modal-sm">
+      <button class="modal-close" onclick="closeReplyModal()"><i class="fa fa-xmark"></i></button>
+      <div style="padding: 36px;">
+        <h3 style="font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 6px;">Reply to Lead</h3>
+        <p style="color: var(--ink-3); font-size: .9rem; margin-bottom: 24px;" id="replyLeadInfo"></p>
+        
+        <div class="form-group">
+          <label>Your Reply</label>
+          <textarea id="replyMessage" rows="5" placeholder="Write your response to the customer..." style="width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-body); resize: vertical;"></textarea>
+        </div>
+        
+        <button class="btn-send" onclick="submitReply()">
+          <i class="fa fa-paper-plane"></i> Send Reply
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+  <script>
+    /* ==========================================
+       VENDOR DASHBOARD LOGIC
+       ========================================== */
+    
+    let vendorData = null;
+    let allLeads = [];
+    let currentLeadFilter = 'all';
+    let currentReplyId = null;
+    let selectedGradient = 'linear-gradient(135deg,#6c3fc5,#c0399b)';
+    let selectedIcon = '🎉';
+
+    /* ---------- INIT ---------- */
+    document.addEventListener('DOMContentLoaded', async () => {
+
+    supabaseOk = await checkSupabase();
+      await checkSession();
+      if (!currentUser) {
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      if (currentUser.role !== 'vendor') {
+        showToast('Access denied. Vendor accounts only.', 'error');
+        setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+        return;
+      }
+      
+      await loadVendorData();
+      setupRealtime();
+      updateStats();
+      renderLeads();
+      loadProfileForm();
+      updateSubscriptionUI();
+    });
+
+    /* ---------- LOAD VENDOR DATA ---------- */
+    async function loadVendorData() {
+      if (!supabaseOk) {
+        showToast('Database connection failed.', 'error');
+        return;
+      }
+      
+      try {
+        const { data, error } = await sb
+          .from('vendors')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .single();
+        
+        if (error) {
+          console.error('Supabase error loading vendor:', error);
+          showToast('Could not load vendor profile from database.', 'error');
+          return;
+        }
+        
+        if (data) {
+          vendorData = data;
+        }
+      } catch (e) {
+        console.error('Load vendor exception:', e);
+        showToast('An unexpected error occurred while connecting to the database.', 'error');
+      }
+    }
+    /* ---------- NAVIGATION ---------- */
+    function showSection(section) {
+      // Hide all sections
+      ['overview', 'leads', 'profile', 'subscription', 'analytics'].forEach(s => {
+        document.getElementById('section-' + s).classList.add('hidden');
+      });
+      
+      // Show selected
+      document.getElementById('section-' + section).classList.remove('hidden');
+      
+      // Update nav active state
+      document.querySelectorAll('.dash-nav-item').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event?.target?.classList.add('active');
+      
+      // Update header
+      const titles = {
+        overview: ['Dashboard Overview', 'Welcome back! Here\'s how your business is performing.'],
+        leads: ['Lead Management', 'Track and respond to customer inquiries.'],
+        profile: ['Edit Profile', 'Update your business information and appearance.'],
+        subscription: ['Subscription', 'Manage your plan and billing.'],
+        analytics: ['Performance Analytics', 'Track your profile views and conversions.']
+      };
+      document.getElementById('pageTitle').textContent = titles[section][0];
+      document.getElementById('pageSubtitle').textContent = titles[section][1];
+      
+      // Refresh data
+      if (section === 'leads') renderLeads();
+      if (section === 'profile') loadProfileForm();
+    }
+
+    /* ---------- STATS ---------- */
+    function updateStats() {
+      if (!vendorData) return;
+      
+      // Calculate days left in trial
+      const trialEnd = new Date(vendorData.trial_ends_at || Date.now() + 14 * 24 * 60 * 60 * 1000);
+      const daysLeft = Math.max(0, Math.ceil((trialEnd - new Date()) / (1000 * 60 * 60 * 24)));
+      
+      // Update subscription status badge
+      const statusEl = document.getElementById('subStatus');
+      const statusText = document.getElementById('subText');
+      
+      if (vendorData.subscription_status === 'active') {
+        statusEl.className = 'dash-status status-active';
+        statusText.textContent = 'Pro Plan · Active';
+      } else if (daysLeft === 0) {
+        statusEl.className = 'dash-status status-expired';
+        statusText.textContent = 'Trial Expired · Upgrade Now';
+      } else {
+        statusEl.className = 'dash-status status-trial';
+        statusText.textContent = `Trial · ${daysLeft} day${daysLeft !== 1 ? 's' : ''} left`;
+      }
+      
+      // Profile completion
+      let completion = 0;
+      if (vendorData.name) completion += 20;
+      if (vendorData.location) completion += 20;
+      if (vendorData.short_desc) completion += 20;
+      if (vendorData.starting_price) completion += 20;
+      if (vendorData.phone) completion += 20;
+      
+      document.getElementById('statCompletion').textContent = completion + '%';
+      document.getElementById('statCompletionText').textContent = 
+        completion === 100 ? 'Profile complete!' : `${100 - completion}% remaining`;
+      
+      // Mock stats (replace with real data from analytics table)
+      document.getElementById('statViews').textContent = Math.floor(Math.random() * 500) + 50;
+      document.getElementById('statLeads').textContent = allLeads.length;
+      
+      const conversion = allLeads.length > 0 ? Math.floor((allLeads.filter(l => l.status === 'replied').length / allLeads.length) * 100) : 0;
+      document.getElementById('statConversion').textContent = conversion + '%';
+    }
+
+    /* ---------- REAL-TIME LEADS ---------- */
+    function setupRealtime() {
+      if (!supabaseOk || !vendorData?.id) return;
+      
+      sb.channel('vendor-leads-' + vendorData.id)
+        .on('postgres_changes', {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'contact_requests',
+          filter: 'vendor_id=eq.' + vendorData.id
+        }, (payload) => {
+          allLeads.unshift({ ...payload.new, isNew: true });
+          updateStats();
+          renderLeads();
+          showToast(`📨 New lead from ${payload.new.sender_name}!`, 'info');
+          playNotificationSound();
+          incrementBadge();
+        })
+        .subscribe();
+      
+      loadLeads();
+    }
+
+    async function loadLeads() {
+      if (!supabaseOk || !vendorData?.id) {
+        // Load from localStorage fallback
+        const stored = JSON.parse(localStorage.getItem('ev_contacts') || '[]');
+        allLeads = stored.filter(l => l.vendor_id === vendorData?.id || l.vendor_id === currentUser.id);
+        updateStats();
+        renderLeads();
+        return;
+      }
+      
+      const { data, error } = await sb
+        .from('contact_requests')
+        .select('*')
+        .eq('vendor_id', vendorData.id)
+        .order('created_at', { ascending: false });
+      
+      if (!error && data) {
+        allLeads = data;
+        updateStats();
+        renderLeads();
+      }
+    }
+
+    function renderLeads() {
+      const tbody = document.getElementById('leadsTableBody');
+      const empty = document.getElementById('leadsEmpty');
+      const recentContainer = document.getElementById('recentLeadsContainer');
+      
+      let filtered = allLeads;
+      if (currentLeadFilter !== 'all') {
+        filtered = allLeads.filter(l => l.status === currentLeadFilter);
+      }
+      
+      // Update badge
+      const newCount = allLeads.filter(l => l.status === 'new').length;
+      const badge = document.getElementById('leadBadge');
+      if (newCount > 0) {
+        badge.textContent = newCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      
+      // Render table
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        tbody.innerHTML = filtered.map(lead => `
+          <tr>
+            <td>
+              <div class="lead-name">${lead.sender_name}</div>
+              <div class="lead-email">${lead.sender_email}</div>
+            </td>
+            <td><div class="lead-message">${lead.message}</div></td>
+            <td>${lead.event_date ? new Date(lead.event_date).toLocaleDateString('en-IN') : '—'}</td>
+            <td><span class="lead-status status-${lead.status || 'new'}">${lead.status || 'new'}</span></td>
+            <td style="font-size: .8rem; color: var(--ink-3);">${new Date(lead.created_at).toLocaleDateString('en-IN')}</td>
+            <td>
+              <div class="lead-actions">
+                <button class="btn-icon" onclick="markLeadRead(${lead.id})" title="Mark as read">
+                  <i class="fa fa-check"></i>
+                </button>
+                <button class="btn-icon" onclick="openReplyModal(${lead.id})" title="Reply">
+                  <i class="fa fa-reply"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+      
+      // Render recent leads preview (overview)
+      const recent = allLeads.slice(0, 3);
+      if (recent.length > 0) {
+        recentContainer.innerHTML = recent.map(lead => `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 16px; border-bottom: 1px solid var(--border);">
+            <div>
+              <div style="font-weight: 600; margin-bottom: 4px;">${lead.sender_name}</div>
+              <div style="font-size: .85rem; color: var(--ink-3);">${lead.message.substring(0, 80)}${lead.message.length > 80 ? '...' : ''}</div>
+            </div>
+            <span class="lead-status status-${lead.status || 'new'}" style="flex-shrink: 0;">${lead.status || 'new'}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function filterLeads(status) {
+      currentLeadFilter = status;
+      renderLeads();
+    }
+
+    async function markLeadRead(leadId) {
+      const lead = allLeads.find(l => l.id === leadId);
+      if (lead) {
+        lead.status = 'read';
+        
+        if (supabaseOk) {
+          await sb.from('contact_requests').update({ status: 'read' }).eq('id', leadId);
+        }
+        
+        renderLeads();
+        showToast('Marked as read');
+      }
+    }
+
+    /* ---------- REPLY MODAL ---------- */
+    function openReplyModal(leadId) {
+      currentReplyId = leadId;
+      const lead = allLeads.find(l => l.id === leadId);
+      if (!lead) return;
+      
+      document.getElementById('replyLeadInfo').textContent = 
+        `Replying to ${lead.sender_name} (${lead.sender_email})`;
+      document.getElementById('replyModal').classList.remove('hidden');
+    }
+
+    function closeReplyModal() {
+      document.getElementById('replyModal').classList.add('hidden');
+      currentReplyId = null;
+    }
+
+    async function submitReply() {
+      const message = document.getElementById('replyMessage').value.trim();
+      if (!message) return;
+      
+      const lead = allLeads.find(l => l.id === currentReplyId);
+      if (!lead) return;
+      
+      lead.status = 'replied';
+      lead.vendor_reply = message;
+      lead.replied_at = new Date().toISOString();
+      
+      if (supabaseOk) {
+        await sb.from('contact_requests').update({
+          status: 'replied',
+          vendor_reply: message,
+          replied_at: lead.replied_at
+        }).eq('id', currentReplyId);
+      }
+      
+      closeReplyModal();
+      renderLeads();
+      updateStats();
+      showToast('Reply sent successfully!');
+    }
+
+    /* ---------- PROFILE EDITOR ---------- */
+    function loadProfileForm() {
+      if (!vendorData) return;
+      
+      document.getElementById('profName').value = vendorData.name || '';
+      document.getElementById('profCategory').value = vendorData.category || 'Photography';
+      document.getElementById('profLocation').value = vendorData.location || '';
+      document.getElementById('profPrice').value = vendorData.starting_price || '';
+      document.getElementById('profPhone').value = vendorData.phone || '';
+      document.getElementById('profEmail').value = vendorData.email || currentUser.email || '';
+      document.getElementById('profShortDesc').value = vendorData.short_desc || '';
+      document.getElementById('profFullDesc').value = vendorData.full_desc || '';
+      
+      selectedGradient = vendorData.gradient || 'linear-gradient(135deg,#6c3fc5,#c0399b)';
+      selectedIcon = vendorData.icon || '🎉';
+      
+      updateProfilePreview();
+    }
+
+    function setGradient(grad) {
+      selectedGradient = grad;
+      document.querySelectorAll('.grad-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      updateProfilePreview();
+    }
+
+    function setIcon(icon) {
+      selectedIcon = icon;
+      document.querySelectorAll('.icon-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      updateProfilePreview();
+    }
+
+    function updateProfilePreview() {
+      const preview = document.getElementById('profilePreview');
+      preview.style.background = selectedGradient;
+      preview.textContent = selectedIcon;
+    }
+
+    async function saveProfile() {
+      const updates = {
+        name: document.getElementById('profName').value,
+        category: document.getElementById('profCategory').value,
+        location: document.getElementById('profLocation').value,
+        starting_price: document.getElementById('profPrice').value,
+        phone: document.getElementById('profPhone').value,
+        short_desc: document.getElementById('profShortDesc').value,
+        full_desc: document.getElementById('profFullDesc').value,
+        gradient: selectedGradient,
+        icon: selectedIcon,
+        is_profile_public: true
+      };
+      
+      // Validate required fields
+      if (!updates.name || !updates.location || !updates.starting_price || !updates.short_desc) {
+        showToast('Please fill in all required fields', 'error');
+        return;
+      }
+      
+      if (supabaseOk && vendorData?.id) {
+        const { error } = await sb.from('vendors').update(updates).eq('id', vendorData.id);
+        if (error) {
+          showToast('Failed to save: ' + error.message, 'error');
+          return;
+        }
+      }
+      
+      // Update local data
+      Object.assign(vendorData, updates);
+      
+      // Save to localStorage fallback
+      const vendors = JSON.parse(localStorage.getItem('ev_vendors') || '[]');
+      const idx = vendors.findIndex(v => v.user_id === currentUser.id);
+      if (idx >= 0) {
+        vendors[idx] = { ...vendors[idx], ...updates };
+      } else {
+        vendors.push({ ...vendorData, ...updates, user_id: currentUser.id });
+      }
+      localStorage.setItem('ev_vendors', JSON.stringify(vendors));
+      
+      updateStats();
+      showToast('Profile saved successfully!');
+    }
+
+    /* ---------- SUBSCRIPTION ---------- */
+    function updateSubscriptionUI() {
+      if (!vendorData) return;
+      
+      const isActive = vendorData.subscription_status === 'active';
+      const planName = document.getElementById('subPlanName');
+      const planDesc = document.getElementById('subPlanDesc');
+      
+      if (isActive) {
+        planName.textContent = 'Pro Plan';
+        planDesc.textContent = 'Your subscription is active. Enjoy all premium features!';
+      } else {
+        const trialEnd = new Date(vendorData.trial_ends_at || Date.now());
+        const daysLeft = Math.max(0, Math.ceil((trialEnd - new Date()) / (1000 * 60 * 60 * 24)));
+        planName.textContent = daysLeft > 0 ? 'Free Trial' : 'Trial Expired';
+        planDesc.textContent = daysLeft > 0 
+          ? `You're on a ${daysLeft}-day free trial. Upgrade to keep your profile visible.`
+          : 'Your trial has expired. Upgrade now to restore your profile.';
+      }
+    }
+
+    function showUpgradeModal() {
+      showToast('Payment integration coming soon! Contact support to upgrade.', 'info');
+    }
+
+    /* ---------- NOTIFICATIONS ---------- */
+    function incrementBadge() {
+      // Visual pulse on leads nav item
+      const leadsBtn = document.querySelector('.dash-nav-item:nth-child(2)');
+      leadsBtn.style.animation = 'none';
+      leadsBtn.offsetHeight; // trigger reflow
+      leadsBtn.style.animation = 'pulse 1s ease 3';
+    }
+
+    function playNotificationSound() {
+      // Optional: add audio element
+      // const audio = new Audio('/notification.mp3');
+      // audio.play().catch(() => {});
+    }
+
+    /* ---------- TOAST ---------- */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast-dash ${type}`;
+      
+      const icon = type === 'error' ? 'fa-circle-xmark' : type === 'info' ? 'fa-circle-info' : 'fa-circle-check';
+      toast.innerHTML = `<i class="fa ${icon}"></i> ${message}`;
+      
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eventique – Find Your Perfect Vendor</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-mark">✦</span> Eventique
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="index.html" class="nav-link active">Home</a>
+        <a href="#categories" class="nav-link">Categories</a>
+        <a href="#vendors" class="nav-link">Vendors</a>
+        <div id="authNav">
+          <a href="login.html" class="btn-outline-nav">Sign In</a>
+          <a href="login.html?mode=register" class="btn-filled-nav">Join Free</a>
+        </div>
+        <div id="userNav" class="hidden">
+          <span class="user-greeting" id="userGreeting"></span>
+          <button class="btn-outline-nav" onclick="logout()">Logout</button>
+        </div>
+      </div>
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-orb orb1"></div>
+    <div class="hero-bg-orb orb2"></div>
+    <div class="hero-bg-orb orb3"></div>
+    <div class="hero-content">
+      <span class="hero-eyebrow">Trusted by 10,000+ Event Planners</span>
+      <h1 class="hero-title">Discover <em>Extraordinary</em><br />Event Vendors</h1>
+      <p class="hero-sub">Connect with top-rated photographers, caterers, decorators and more — all in one place.</p>
+      <div class="search-bar-wrap">
+        <div class="search-bar">
+          <i class="fa fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Search vendors, categories, locations…" oninput="filterVendors()" />
+          <button class="search-btn" onclick="filterVendors()">Search</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong>2,400+</strong><span>Vendors</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>98%</strong><span>Satisfaction</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>50+</strong><span>Cities</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card-stack">
+        <div class="floating-card fc1">
+          <div class="fc-img" style="background: linear-gradient(135deg,#d4a5f5,#9b59b6)">
+            <i class="fa fa-camera"></i>
+          </div>
+          <div class="fc-text"><strong>Aryan Kapoor</strong><small>Photography</small></div>
+          <div class="fc-rating">★★★★★</div>
+        </div>
+        <div class="floating-card fc2">
+          <div class="fc-img" style="background: linear-gradient(135deg,#f5a5c8,#e74c8b)">
+            <i class="fa fa-utensils"></i>
+          </div>
+          <div class="fc-text"><strong>Spice Garden</strong><small>Catering</small></div>
+          <div class="fc-rating">★★★★★</div>
+        </div>
+        <div class="floating-card fc3">
+          <div class="fc-img" style="background: linear-gradient(135deg,#a5d4f5,#3498db)">
+            <i class="fa fa-gem"></i>
+          </div>
+          <div class="fc-text"><strong>Royal Decor</strong><small>Decoration</small></div>
+          <div class="fc-rating">★★★★☆</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="section" id="categories">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Browse by Category</span>
+        <h2 class="section-title">What are you looking for?</h2>
+      </div>
+      <div class="category-pills" id="categoryPills">
+        <button class="pill active" data-cat="all" onclick="setCategory('all')">
+          <i class="fa fa-grip"></i> All Vendors
+        </button>
+        <button class="pill" data-cat="Photography" onclick="setCategory('Photography')">
+          <i class="fa fa-camera"></i> Photography
+        </button>
+        <button class="pill" data-cat="Cinematography" onclick="setCategory('Cinematography')">
+          <i class="fa fa-video"></i> Cinematography
+        </button>
+        <button class="pill" data-cat="Catering" onclick="setCategory('Catering')">
+          <i class="fa fa-utensils"></i> Catering
+        </button>
+        <button class="pill" data-cat="Decoration" onclick="setCategory('Decoration')">
+          <i class="fa fa-wand-magic-sparkles"></i> Decoration
+        </button>
+        <button class="pill" data-cat="Venues" onclick="setCategory('Venues')">
+          <i class="fa fa-building"></i> Venues
+        </button>
+        <button class="pill" data-cat="Makeup" onclick="setCategory('Makeup')">
+          <i class="fa fa-face-smile"></i> Makeup & Beauty
+        </button>
+        <button class="pill" data-cat="EventPlanning" onclick="setCategory('EventPlanning')">
+          <i class="fa fa-calendar-check"></i> Event Planning
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENDORS GRID -->
+  <section class="section" id="vendors">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Featured</span>
+        <h2 class="section-title">Top Rated Vendors</h2>
+        <p class="section-sub">Handpicked professionals for your special occasions</p>
+      </div>
+      <div class="vendor-grid" id="vendorGrid">
+        <!-- JS rendered -->
+      </div>
+      <div class="no-results hidden" id="noResults">
+        <i class="fa fa-search"></i>
+        <p>No vendors found. Try a different search.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Simple Process</span>
+        <h2 class="section-title">How It Works</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-icon"><i class="fa fa-magnifying-glass"></i></div>
+          <h3>Browse & Discover</h3>
+          <p>Explore hundreds of verified vendors across every event category.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-icon"><i class="fa fa-heart"></i></div>
+          <h3>Save Favorites</h3>
+          <p>Shortlist your preferred vendors with a single click.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-icon"><i class="fa fa-envelope"></i></div>
+          <h3>Contact & Book</h3>
+          <p>Reach out directly and finalize your event dream team.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="logo-mark">✦</span> Eventique
+        <p>Connecting events with excellence.</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <strong>Platform</strong>
+          <a href="#">Browse Vendors</a>
+          <a href="#">Categories</a>
+          <a href="#">How It Works</a>
+        </div>
+        <div>
+          <strong>Company</strong>
+          <a href="#">About Us</a>
+          <a href="#">Contact</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Eventique. Built with ♥ for memorable events.</p>
+    </div>
+  </footer>
+
+  <!-- VENDOR MODAL -->
+  <div class="modal-overlay hidden" id="vendorModal" onclick="closeModal(event)">
+    <div class="modal-box" id="modalBox">
+      <button class="modal-close" onclick="closeVendorModal()"><i class="fa fa-xmark"></i></button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- CONTACT MODAL -->
+  <div class="modal-overlay hidden" id="contactModal" onclick="closeContactModal(event)">
+    <div class="modal-box modal-sm" id="contactBox">
+      <button class="modal-close" onclick="closeContactModal()"><i class="fa fa-xmark"></i></button>
+      <div id="contactContent"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast"></div>
+<!-- AUTH GATE / PAYWALL MODAL -->
+<div class="modal-overlay hidden" id="authGateModal" onclick="if(event.target===this)closeAuthGateModal()">
+  <div class="modal-box modal-sm" style="text-align:center; padding:48px 36px;">
+    <button class="modal-close" onclick="closeAuthGateModal()" style="top:12px; right:12px;">
+      <i class="fa fa-xmark"></i>
+    </button>
+    <div style="font-size:3.5rem; margin-bottom:16px;">🔒</div>
+    <h3 style="font-family:var(--font-display); font-size:1.8rem; font-weight:500; margin-bottom:12px; color:var(--ink);">
+      Preview Limit Reached
+    </h3>
+    <p style="color:var(--ink-3); margin-bottom:8px; font-size:1rem; line-height:1.6;">
+      You've viewed 2 vendor profiles. Create a free account to unlock all 2,400+ vendors, save favorites, and contact vendors directly.
+    </p>
+    <div style="background:var(--grad-soft); border-radius:var(--radius-sm); padding:16px; margin:24px 0; text-align:left;">
+      <div style="font-size:.85rem; font-weight:600; color:var(--violet); margin-bottom:8px;">✨ Free Account Includes:</div>
+      <ul style="font-size:.85rem; color:var(--ink-3); padding-left:18px; margin:0; line-height:1.8;">
+        <li>Browse all vendor profiles</li>
+        <li>Save unlimited favorites</li>
+        <li>Send contact requests</li>
+        <li>Get price quotes</li>
+      </ul>
+    </div>
+    <a href="login.html?mode=register" class="btn-contact" style="display:block; width:100%; margin-bottom:12px;">
+      Join Free — Unlock All Vendors
+    </a>
+    <p style="font-size:.9rem; color:var(--ink-3);">
+      Already have an account? 
+      <a href="login.html" style="color:var(--violet); font-weight:600;">Sign In</a>
+    </p>
+  </div>
+</div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
